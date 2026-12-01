@@ -114,21 +114,10 @@ Per-protein similarity files are named ``<UniProtID>.txt`` (support_data_045) or
 How support_data_045 was built
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The gene sets, layer definitions and ID mapping are the same files as the predefined data of the
-`Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ (``dataset/predefined_support_data``).
-The networks and similarities follow the pipeline's layout and steps (randomised networks,
-all-versus-all semantic similarity with the SML toolkit, Laplacian normalisation), with the following
-differences from the published pipeline:
-
-- the reference network is a filtered IntAct release (the "045" suffix likely refers to an
-  interaction confidence cutoff of 0.45), not the ``dataset/intact.txt`` of the pipeline repository;
-- the resnikbma and consensus similarities are not defined in the pipeline's SML configuration,
-  which only contains gic;
-- the ``<semsim>_mean_std.txt`` files use the ``mean|std`` format read by phuEGO, while the pipeline
-  writes ``semsim_mean_std.txt`` as three tab-separated columns.
-
-TODO: complete with the exact IntAct release and filter, the SML configuration of the resnikbma
-and consensus similarities, and the conversion of the mean/std files.
+support_data_045 was built with the support data workflow described below. Its reference network
+combines IntAct (MI score of at least 0.45) and OmniPath interactions, and its semantic
+similarities are computed with `simona <https://bioconductor.org/packages/simona/>`__. See the
+workflow's README for the details and for how to recreate it.
 
 
 .. _create:
@@ -136,15 +125,10 @@ and consensus similarities, and the conversion of the mean/std files.
 Creating dataset with customized reference network (Beta)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ for creating customized
-support data is currently being tested.
-User that wishes to use this pipeline can contact the authors for further information.
-
-A user-defined network will be required as input. This can be of human or other model species.
-The pipeline will then calculate the semantic similarity
-for all protein pairs, create randomized network and populate the semantic similarity.
-The user can also use different types of semantic similarity metric where they see suitable.
-See :ref:`provenance` for the differences between the pipeline output and the format phuEGO reads.
+The `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ builds support data in
+the layout phuEGO reads. It can recreate support_data_045, build a new dataset from public data,
+or use a network or GO annotation of your own, for human or other species. See its README for
+usage.
 
 For large networks such as the `IntAct <https://www.ebi.ac.uk/intact/home>`__ used in the publication,
 the pipeline would require large memory and multiple cores to be executed. Thus, the pipeline should be
