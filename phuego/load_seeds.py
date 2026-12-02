@@ -2,6 +2,7 @@
 
 import numpy as np
 import os
+import sys
 
 def layer_classification(layer_path):
     layer1=[]
@@ -87,6 +88,15 @@ def load_seeds(layer_path, sim_mean_std_path, sim_all_folder_path,
         all_the_rest_neg=sorted((set(seeds_neg.keys()).difference(set(layer1_neg+layer2_neg))).intersection(set(graph_nodes)))
         seeds=[layer1_pos,layer2_pos,all_the_rest_pos,layer1_neg,layer2_neg,all_the_rest_neg]
         print(f"Input is divided into 3 layers: {layer1_name}, {layer2_name}, and all the rest.")
+
+    # Seeds that are not in the network are dropped above. Stop if none is left.
+    n_input=len(set(seeds_pos).union(seeds_neg))
+    n_mapped=len(set(node for _layer in seeds for node in _layer))
+    if n_mapped==0:
+        sys.exit(f"None of the {n_input} non-zero input proteins is in the network. "
+                 "Check that the first column holds UniProt accessions of the "
+                 "species the support data was built for (human by default).")
+    print(f"{n_mapped} of {n_input} non-zero input proteins are in the network.")
 
     # Semantic similarity for each seed node.
     ssim={}
