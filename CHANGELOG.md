@@ -44,6 +44,9 @@ phuego package, together with fixes made in the nf-cell2organoid pipeline and ne
     - Damping factors outside (0, 1) are rejected; values outside [0.5, 0.95] give a warning.
     - Sig cluster files are closed after writing, and optimization_results.txt is rewritten (not
       appended to) when a result folder is reused.
+    - phuEGO stops with a clear message when none of the input proteins is in the network (e.g. a
+      mouse protein list with human support data), and reports how many of them mapped (#5).
+    - An empty supernode network is written without igraph's NCOL RuntimeWarning (#4).
 
 ### Deprecated
 

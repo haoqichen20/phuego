@@ -75,3 +75,30 @@ def test_load_seeds_reads_both_similarity_file_names(tmp_path):
     assert seeds_pos == {"A": 1.5} and seeds_neg == {"B": 2.0}
     assert layers == [[], [], ["A"], [], [], ["B"]]
     assert ssim == {"A": {"A": 0.5, "B": 0.25}, "B": {"A": 0.5, "B": 0.25}}
+
+
+def test_load_seeds_stops_when_no_input_protein_is_in_the_network(tmp_path):
+    mean_std = tmp_path / "mean_std.txt"
+    mean_std.write_text("protein\tgic\nA\t0.1|0.2\n")
+    seeds = tmp_path / "seeds.txt"
+    seeds.write_text("Q9WTL4\t1.5\nP97447\t-2\n")
+    with pytest.raises(SystemExit, match="None of the 2 non-zero input proteins"):
+        load_seeds(layer_path=None, sim_mean_std_path=str(mean_std),
+                   sim_all_folder_path=str(tmp_path) + "/", input_file=str(seeds),
+                   graph_nodes=["A", "B"])
+
+
+def test_empty_supernode_network_is_written_without_warning(network, tmp_path):
+    """A single ego has no pair to link, so the supernode network is empty."""
+    import warnings
+    from phuego.ego2module import merge_egos
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        merge_egos(network=network, kde_cutoff=[0.85], res_folder=str(tmp_path) + "/",
+                   uniprot_to_gene={}, supernodes={0.85: {"N0": ["N0", "N1"]}},
+                   all_nodes={0.85: ["N0", "N1"]}, direction="increased",
+                   geneset_path=None, fisher_geneset=[], fisher_threshold=0.05,
+                   damping_module_detection=0.85)
+    written = tmp_path / "increased_supernodes_net_0.85.txt"
+    assert written.exists() and written.read_text() == ""
