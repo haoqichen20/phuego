@@ -28,7 +28,7 @@ a `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ provided
      - phos (pfam_domains.txt), sc (receptor_tf.txt)
      - phos (pfam_domains.txt)
    * - Size
-     - ~30 GB (zip, not compressed)
+     - ~10 GB compressed, ~30 GB decompressed
      - ~7 GB compressed, ~15 GB decompressed
 
 .. note::
@@ -45,13 +45,15 @@ Downloading the pre-made dataset
 
 .. container::
 
-    **support_data_045.** Download ``phuego_support_data_045.zip``
-    (TODO: add the download link once the dataset is deposited) and decompress it.
+    **support_data_045.** Deposited on `Zenodo <https://doi.org/10.5281/zenodo.24835194>`__.
+    Download ``phuego_support_data_045.zip``, for example with zenodo-get, and decompress it.
     The archive contains a top-layer folder. **Do not modify the folder structure.**
 
     .. code-block:: bash
 
+        pip install zenodo-get
         cd path/to/desired/folder #change this
+        zenodo_get 10.5281/zenodo.24835194
         unzip phuego_support_data_045.zip
 
     The folder can be trimmed to save space: only the files of the semantic similarity

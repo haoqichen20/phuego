@@ -24,7 +24,7 @@ The package is currently distributed with [PyPI](https://pypi.org/project/phuego
 
 phuEGO needs a support dataset containing the processed reference network with semantic similarity:
 
-- **support_data_045** (recommended): gic, resnikbma and consensus similarities, for phosphoproteomics and single-cell data. See the [support data documentation](https://phuego.readthedocs.io/en/latest/support_data.html).
+- **support_data_045** (recommended): gic, resnikbma and consensus similarities, for phosphoproteomics and single-cell data, on [Zenodo](https://doi.org/10.5281/zenodo.24835194). See the [support data documentation](https://phuego.readthedocs.io/en/latest/support_data.html).
 - **support_data_slim** (legacy, gic only): the dataset used in the publication, on [Zenodo](https://zenodo.org/records/10839901).
 
 A [Nextflow pipeline](https://github.com/haoqichen20/phuego_support) is available to generate a customized support dataset.
