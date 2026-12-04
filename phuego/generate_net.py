@@ -153,6 +153,9 @@ def generate_nets(res_folder, network, uniprot_to_gene, kde_cutoff, rwr_threshol
                 module_files = [file_name for file_name in files 
                                 if ("increased_module_" in file_name) and 
                                     (("_cluster_"+i+".txt") in file_name)]
+                # nf-cell2organoid: in module order, not os.listdir()'s filesystem-dependent order,
+                # which set the graphml's attribute order, module colours and multi-module labels
+                module_files = sorted(module_files, key=lambda f: int(f.split("_")[2]))
                 # Get the module name, such as "module_0".
                 modules = []
                 for file_name in module_files:
@@ -173,7 +176,7 @@ def generate_nets(res_folder, network, uniprot_to_gene, kde_cutoff, rwr_threshol
                         seq=f1.readline()
                     # Label the KDE_increased vertices attribute with module name.
                     # This vertice attribute will be inherited to module_net when subgraph is induced.
-                    KDE_increased.vs[module]=np.in1d(KDE_increased.vs["name"], list(nodes_module[module]))
+                    KDE_increased.vs[module]=np.isin(KDE_increased.vs["name"], list(nodes_module[module]))
                     all_nodes.update(nodes_module[module])
                 #create module_net from KDE_increased_net.
                 module_net=KDE_increased.induced_subgraph(all_nodes)
@@ -251,6 +254,9 @@ def generate_nets(res_folder, network, uniprot_to_gene, kde_cutoff, rwr_threshol
                 module_files = [file_name for file_name in files 
                                 if ("decreased_module_" in file_name) and 
                                     (("_cluster_"+i+".txt") in file_name)]
+                # nf-cell2organoid: in module order, not os.listdir()'s filesystem-dependent order,
+                # which set the graphml's attribute order, module colours and multi-module labels
+                module_files = sorted(module_files, key=lambda f: int(f.split("_")[2]))
                 # Get the module name, such as "module_0".
                 modules = []
                 for file_name in module_files:
@@ -270,7 +276,7 @@ def generate_nets(res_folder, network, uniprot_to_gene, kde_cutoff, rwr_threshol
                         nodes_module[module].update(seq)
                         seq=f1.readline()
                     all_nodes.update(nodes_module[module])
-                    KDE_decreased.vs[module]=np.in1d(KDE_decreased.vs["name"], list(nodes_module[module]))
+                    KDE_decreased.vs[module]=np.isin(KDE_decreased.vs["name"], list(nodes_module[module]))
 
                 #create module_net from KDE_increased_net.
                 module_net=KDE_decreased.induced_subgraph(all_nodes)

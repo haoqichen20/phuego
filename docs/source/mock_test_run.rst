@@ -26,14 +26,13 @@ A mock run performs 10 network propagations on the randomized networks using
 the test dataset as input, which isn't sufficient for reliable statistics. But 
 as it typically finishes within a few minutes, it can help understanding the package.
 
-**Important note:** carefully provide the kde_cutoff(-k) and fisher genesets(-fg)
-as list of float numbers or strings.
+**Important note:** provide the kde_cutoff (-k) and fisher genesets (-fg) as
+comma-separated lists (e.g. ``-k 0.85,0.9``, ``-fg K,B``). Both mock and test runs use the
+"gic" semantic similarity and the phosphoproteomics layers, which are available in both the
+premade (support_data_045) and the legacy (slim) support datasets.
 Refer to the command help messages for further details.
 
 .. code-block:: bash
-
-   # Folders won't be automatically created if not existing.
-   mkdir "path/to/desired_result_folder"
 
    # Performing a mock run with default parameter values.
    phuego mock\
@@ -47,8 +46,8 @@ Refer to the command help messages for further details.
     -ds 0.85\
     -de 0.85\
     -dm 0.85\
-    -k "[0.85, 0.9]"\
-    -fg "['K', 'B']"\
+    -k "0.85,0.9"\
+    -fg "K,B"\
 
 .. warning::
 

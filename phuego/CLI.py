@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 
 from .utils_CLI import load_test_example
-from .utils_CLI import PythonLiteralOption
 from .utils_CLI import GroupedOptions
 from .phuego import phuego
 from .phuego_mock import phuego_mock
 import click
 
-VERSION = '1.2.0'
+VERSION = '2.0.0'
 
 # changes the default parameters to -h and --help instead of just --help
 CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
@@ -52,7 +51,7 @@ def grouped_options(**groups):
                     " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
 @click.option("--rwr_threshold", "-rt", default=0.05, type=float, 
-              help=("Threshold of significance for propagated nodes."
+              help=("Threshold of statistical significance for propagated nodes."
                     " Float number within range [0.01, 0.1]"
                     " [Default: 0.05]"))
 # Ego decomposition and clustering.
@@ -60,28 +59,34 @@ def grouped_options(**groups):
               help=("Damping factor of pagerank algorithm for ego decomposition,"
                     " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
-@click.option("--kde_cutoff", "-k", cls=PythonLiteralOption, default="[0.85]", 
-               help=("KDE cutoff value for removing nodes in ego network that are less similar to seed."
-                     " Provided as a double quoted list of float number(s). Example: -k \"[0.5, 0.75]\"."
-                     " Value should be within range [0.5,0.95]"
-                     " [Default: [0.85]]"))
+@click.option("--kde_cutoff", "-k", type=str, default="optimal", 
+               help=("Kernel Density Estimation (KDE) cutoff value for removing" 
+                     " nodes in ego network that are less similar to seed." 
+                     " By default phuEGO searches for the optimal value. Additionally"
+                     " it can be any set of float numbers within [0.5-0.95],"
+                     " written as a list (comma-separated) or as a range (min-max),"
+                     " rounded to two decimal places. [Example: optimal,0.75,0.82-0.95,"
+                     " Default: optimal]"))
 @click.option("--damping_module", "-dm", default=0.85, type=float,
               help=("Damping factor of pagerank algorithm for module detection,"
-                    " Float number within page [0.5, 0.95]"
+                    " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
 # Fisher test.
-@click.option("--fisher_geneset", "-fg", cls=PythonLiteralOption, default="['K']", 
-               help=("Genesets to be tested when annotating modules of propagation."
-                     " Provided as a quoted list of string(s). Example: -fg \"['C','F']\"."
-                     " Value should be a subset of 'C,F,D,P,R,K,RT,B'."
-                     " Refer to documentation to learn about the geneset abbreviation."
-                     " [Default: \"['K']\"]"))
+@click.option("--fisher_geneset", "-fg", type=str, default="K", 
+               help=("Gene sets of biological databases to be used to annotate"
+                     " the extracted sub-networks and modules. They should be a"
+                     " subset of P,F,C,K,R,RT,D,B,KDi,KDr,Dc, provided as a list (comma-separated)."
+                     " Options: P: GO biological process, F: GO molecular function,"
+                     " C: GO cellular component, K: KEGG pathways,"
+                     " R: Reactome (only leaf terms), RT: Reactome, D: DisGeNET,"
+                     " B: Bioplanet, KDi: KEGG disease, KDr: KEGG drug,"
+                     " Dc: DisGeNET (curated). [Example: C,F,D,P,K, Default: K]"))
 @click.option("--fisher_threshold", "-ft", default=0.05, type=float,
-              help=("Threshold of significance of geneset enrichment analysis"
+              help=("Threshold of statistical significance of gene set enrichment analysis"
                     " [Default: 0.05]")) 
 @click.option("--fisher_background", "-fb", default="intact", type=str,
-              help=("Geneset background of geneset enrichment analysis"
-                    " [Default: 'intact']"))
+              help=("Background of gene set enrichment analysis,"
+                    " either 'intact' or 'proteome'. [Default: 'intact']"))
 # Output configuration.
 @click.option("--net_format", "-nf", default="graphml", type=str, 
               help=("file format of output network. Can be one of"
@@ -90,16 +95,14 @@ def grouped_options(**groups):
 @click.option("--convert2folder/--dont_convert2folder", default=True, 
               help=("Should phuego organize result files into a folder structure?"
                     " [Default: --convert2folder]"))
-def mock(support_folder, result_folder, 
-    damping_seed, rwr_threshold, 
-    damping_ego, kde_cutoff, damping_module, 
-    fisher_geneset, fisher_threshold, fisher_background, 
-    net_format, convert2folder):
+def mock(support_folder, result_folder, damping_seed, rwr_threshold, 
+         damping_ego, kde_cutoff, damping_module, fisher_geneset, 
+         fisher_threshold, fisher_background, net_format, convert2folder):
     """
     Perform a mock run with test dataset. p value of seed propagation is estimated against 10 randomisation thus unreliable.
     """
-    test_path, test_df = load_test_example()
-    print("Run phuego_mock with test dataset, whose first few lines are: \n",test_df.head())
+    input_file, input_df = load_test_example()
+    print("Run phuego_mock with test dataset, whose first few lines are: \n",input_df.head())
 
     # Mock run does not allow removing nodes from reference network.
     ini_pos = ["False"]
@@ -112,7 +115,7 @@ def mock(support_folder, result_folder,
     phuego_mock(
         support_data_folder=support_folder,
         res_folder=result_folder,
-        test_path=test_path,
+        input_file=input_file,
         fisher_geneset=fisher_geneset,
         fisher_threshold=fisher_threshold,
         fisher_background=fisher_background,
@@ -153,7 +156,7 @@ def mock(support_folder, result_folder,
                     " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
 @click.option("--rwr_threshold", "-rt", default=0.05, type=float, 
-              help=("Threshold of significance for propagated nodes."
+              help=("Threshold of statistical significance for propagated nodes."
                     " Float number within range [0.01, 0.1]"
                     " [Default: 0.05]"))
 # Ego decomposition and clustering.
@@ -161,28 +164,34 @@ def mock(support_folder, result_folder,
               help=("Damping factor of pagerank algorithm for ego decomposition,"
                     " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
-@click.option("--kde_cutoff", "-k", cls=PythonLiteralOption, default="[0.85]", 
-               help=("KDE cutoff value for removing nodes in ego network that are less similar to seed."
-                     " Provided as a double quoted list of float number(s). Example: -k \"[0.5, 0.75]\"."
-                     " Value should be within range [0.5,0.95]"
-                     " [Default: [0.85]]"))
+@click.option("--kde_cutoff", "-k", type=str, default="optimal", 
+               help=("Kernel Density Estimation (KDE) cutoff value for removing" 
+                     " nodes in ego network that are less similar to seed." 
+                     " By default phuEGO searches for the optimal value. Additionally"
+                     " it can be any set of float numbers within [0.5-0.95],"
+                     " written as a list (comma-separated) or as a range (min-max),"
+                     " rounded to two decimal places. [Example: optimal,0.75,0.82-0.95,"
+                     " Default: optimal]"))
 @click.option("--damping_module", "-dm", default=0.85, type=float,
               help=("Damping factor of pagerank algorithm for module detection,"
-                    " Float number within page [0.5, 0.95]"
+                    " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
 # Fisher test.
-@click.option("--fisher_geneset", "-fg", cls=PythonLiteralOption, default="['K']", 
-               help=("Genesets to be tested when annotating modules of propagation."
-                     " Provided as a quoted list of string(s). Example: -fg \"['C','F']\"."
-                     " Value should be a subset of 'C,F,D,P,R,K,RT,B'."
-                     " Refer to documentation to learn about the geneset abbreviation."
-                     " [Default: \"['K']\"]"))
+@click.option("--fisher_geneset", "-fg", type=str, default="K", 
+               help=("Gene sets of biological databases to be used to annotate"
+                     " the extracted sub-networks and modules. They should be a"
+                     " subset of P,F,C,K,R,RT,D,B,KDi,KDr,Dc, provided as a list (comma-separated)."
+                     " Options: P: GO biological process, F: GO molecular function,"
+                     " C: GO cellular component, K: KEGG pathways,"
+                     " R: Reactome (only leaf terms), RT: Reactome, D: DisGeNET,"
+                     " B: Bioplanet, KDi: KEGG disease, KDr: KEGG drug,"
+                     " Dc: DisGeNET (curated). [Example: C,F,D,P,K, Default: K]"))
 @click.option("--fisher_threshold", "-ft", default=0.05, type=float,
-              help=("Threshold of significance of geneset enrichment analysis"
+              help=("Threshold of statistical significance of gene set enrichment analysis"
                     " [Default: 0.05]")) 
 @click.option("--fisher_background", "-fb", default="intact", type=str,
-              help=("Geneset background of geneset enrichment analysis"
-                    " [Default: 'intact']"))
+              help=("Background of gene set enrichment analysis,"
+                    " either 'intact' or 'proteome'. [Default: 'intact']"))
 # Output configuration.
 @click.option("--net_format", "-nf", default="graphml", type=str, 
               help=("file format of output network. Can be one of"
@@ -191,16 +200,14 @@ def mock(support_folder, result_folder,
 @click.option("--convert2folder/--dont_convert2folder", default=True, 
               help=("Should phuego organize result files into a folder structure?"
                     " [Default: --convert2folder]"))
-def test(support_folder, result_folder, 
-    damping_seed, rwr_threshold, use_existing_rwr,
-    damping_ego, kde_cutoff, damping_module, 
-    fisher_geneset, fisher_threshold, fisher_background, 
-    net_format, convert2folder):
+def test(support_folder, result_folder, damping_seed, rwr_threshold, use_existing_rwr,
+         damping_ego, kde_cutoff, damping_module, fisher_geneset, fisher_threshold, 
+         fisher_background, net_format, convert2folder):
     """
     Perform a full run with test dataset.
     """
-    test_path, test_df = load_test_example()
-    print("Run phuego with test dataset, whose first few lines are: \n",test_df.head())
+    input_file, input_df = load_test_example()
+    print("Run phuego with test dataset, whose first few lines are: \n",input_df.head())
 
     # Test run does not allow removing nodes from reference network.
     ini_pos = ["False"]
@@ -216,7 +223,7 @@ def test(support_folder, result_folder,
     phuego(
         support_data_folder=support_folder,
         res_folder=result_folder,
-        test_path=test_path,
+        input_file=input_file,
         fisher_geneset=fisher_geneset,
         fisher_threshold=fisher_threshold,
         fisher_background=fisher_background,
@@ -241,7 +248,7 @@ def test(support_folder, result_folder,
 @register_command
 @click.command(cls=GroupedOptions)
 @grouped_options(
-    PATHS=['support_folder','result_folder','test_path'],
+    PATHS=['support_folder','result_folder','input_file'],
     SEED_PROPAGATION=['layer_division','layer_def_path','ini_path','use_existing_rwr','damping_seed','rwr_threshold','semsim'],
     EGO_DECOMPOSITION_CLUSTERING=['damping_ego','kde_cutoff', 'damping_module'],
     FISHER_TEST=['fisher_geneset', 'fisher_threshold', 'fisher_background'],
@@ -252,12 +259,15 @@ def test(support_folder, result_folder,
               help="Folder that stores support data.")
 @click.option("--result_folder", "-rf", type=str, 
               help="Folder that stores phuEGO result.")
-@click.option("--test_path", "-tpath", type=str, 
-              help="Path to user test file")
+@click.option("--input_file", "-i", type=str, 
+              help="Path to user input file")
+@click.option("--test_path", "-tpath", type=str, hidden=True,
+              help="Deprecated alias of --input_file.")
 # Seed propagation.
 @click.option("--layer_division","-ld", default="phos", type=str,
               help=("""How to divide the seed nodes into layers.
-                     \b\n'phos': divide seed nodes into tyrosine kinases, ser/thr kinases and others;
+                     \b\n'phos': divide seed nodes into tyrosine kinases, ser/thr kinases and others (phosphoproteomics);
+                     \b\n'sc': divide seed nodes into receptors, transcription factors and others (single-cell);
                      \b\n'custom': use -ldpath to provide a text file with user-defined layer division;
                      \b\n'one': analyze the input data without layer division. [Default: \"phos\"]"""))
 @click.option("--layer_def_path", "-ldpath", default="", type=str,
@@ -277,40 +287,47 @@ def test(support_folder, result_folder,
                     " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
 @click.option("--rwr_threshold", "-rt", default=0.05, type=float, 
-              help=("Threshold of significance for propagated nodes."
+              help=("Threshold of statistical significance for propagated nodes."
                     " Float number within range [0.01, 0.1]"
                     " [Default: 0.05]"))
 @click.option("--semsim", "-ss", default="gic", type=str, 
-              help=("The type of semantic similarity to use. If using slim version"
-                    " of premade supporting dataset, only \"gic\" is available."
+              help=("The type of semantic similarity to use. The premade support"
+                    " dataset provides \"gic\", \"resnikbma\" and \"consensus\";"
+                    " the legacy slim dataset only provides \"gic\"."
                     " [Default: \"gic\"]"))
 # Ego decomposition and clustering.
 @click.option("--damping_ego", "-de", default=0.85, type=float,
               help=("Damping factor of pagerank algorithm for ego decomposition,"
                     " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
-@click.option("--kde_cutoff", "-k", cls=PythonLiteralOption, default="[0.85]", 
-               help=("KDE cutoff value for removing nodes in ego network that are less similar to seed."
-                     " Provided as a double quoted list of float number(s). Example: -k \"[0.5, 0.75]\"."
-                     " Value should be within range [0.5,0.95]"
-                     " [Default: [0.85]]"))
+@click.option("--kde_cutoff", "-k", type=str, default="optimal", 
+               help=("Kernel Density Estimation (KDE) cutoff value for removing" 
+                     " nodes in ego network that are less similar to seed." 
+                     " By default phuEGO searches for the optimal value. Additionally"
+                     " it can be any set of float numbers within [0.5-0.95],"
+                     " written as a list (comma-separated) or as a range (min-max),"
+                     " rounded to two decimal places. [Example: optimal,0.75,0.82-0.95,"
+                     " Default: optimal]"))
 @click.option("--damping_module", "-dm", default=0.85, type=float,
               help=("Damping factor of pagerank algorithm for module detection,"
-                    " Float number within page [0.5, 0.95]"
+                    " Float number within range [0.5, 0.95]"
                     " [Default: 0.85]"))
 # Fisher test.
-@click.option("--fisher_geneset", "-fg", cls=PythonLiteralOption, default="['K']", 
-               help=("Genesets to be tested when annotating modules of propagation."
-                     " Provided as a quoted list of string(s). Example: -fg \"['C','F']\"."
-                     " Value should be a subset of 'C,F,D,P,R,K,RT,B'."
-                     " Refer to documentation to learn about the geneset abbreviation."
-                     " [Default: \"['K']\"]"))
+@click.option("--fisher_geneset", "-fg", type=str, default="K", 
+               help=("Gene sets of biological databases to be used to annotate"
+                     " the extracted sub-networks and modules. They should be a"
+                     " subset of P,F,C,K,R,RT,D,B,KDi,KDr,Dc, provided as a list (comma-separated)."
+                     " Options: P: GO biological process, F: GO molecular function,"
+                     " C: GO cellular component, K: KEGG pathways,"
+                     " R: Reactome (only leaf terms), RT: Reactome, D: DisGeNET,"
+                     " B: Bioplanet, KDi: KEGG disease, KDr: KEGG drug,"
+                     " Dc: DisGeNET (curated). [Example: C,F,D,P,K, Default: K]"))
 @click.option("--fisher_threshold", "-ft", default=0.05, type=float,
-              help=("Threshold of significance of geneset enrichment analysis"
+              help=("Threshold of statistical significance of gene set enrichment analysis"
                     " [Default: 0.05]")) 
 @click.option("--fisher_background", "-fb", default="intact", type=str,
-              help=("Geneset background of geneset enrichment analysis"
-                    " [Default: 'intact']"))
+              help=("Background of gene set enrichment analysis,"
+                    " either 'intact' or 'proteome'. [Default: 'intact']"))
 # Output configuration.
 @click.option("--net_format", "-nf", default="graphml", type=str, 
               help=("file format of output network. Can be one of"
@@ -322,15 +339,21 @@ def test(support_folder, result_folder,
 @click.option("--include_isolated_egos_in_kde_net", "-ie", is_flag=True, 
               help=("Should we include isolated nodes in the output network?"
                     " [Flag option. If unused, default is False]")) 
-def main(support_folder, result_folder, test_path, 
-    layer_division, layer_def_path, ini_path, damping_seed, 
-    rwr_threshold, use_existing_rwr, semsim,
-    damping_ego, kde_cutoff, damping_module, 
-    fisher_geneset, fisher_threshold, fisher_background, 
-    net_format, convert2folder, include_isolated_egos_in_kde_net):
+def main(support_folder, result_folder, input_file, test_path, layer_division, 
+         layer_def_path, ini_path, damping_seed, rwr_threshold, 
+         use_existing_rwr, semsim, damping_ego, kde_cutoff, damping_module, 
+         fisher_geneset, fisher_threshold, fisher_background, net_format, 
+         convert2folder, include_isolated_egos_in_kde_net):
     """
     Run phuEGO with user input.
     """
+    if test_path:
+        if input_file:
+            raise click.UsageError("Use only one of --input_file/-i and the deprecated --test_path/-tpath.")
+        click.echo("WARNING: --test_path/-tpath is deprecated, use --input_file/-i instead.", err=True)
+        input_file = test_path
+    if not input_file:
+        raise click.UsageError("Missing option '--input_file' / '-i'.")
     print("Run phuEGO with user input dataset")
 
     # Create ini_pos and ini_neg, by default or by reading the ini_path file. 
@@ -345,13 +368,11 @@ def main(support_folder, result_folder, test_path,
        ini_neg = ini_neg.split(",")
 
     # Assert if the layer_division and the layer_def_path is provided properly. 
-    # Including checkin g if the file exist (can be accessed).
-
-
+    # Including checking if the file exist (can be accessed).
     phuego(
         support_data_folder=support_folder,
         res_folder=result_folder,
-        test_path=test_path,
+        input_file=input_file,
         fisher_geneset=fisher_geneset,
         fisher_threshold=fisher_threshold,
         fisher_background=fisher_background,

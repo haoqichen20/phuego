@@ -38,8 +38,10 @@ class GroupedOptions(click.Command):
                 continue
             
             with formatter.section(group_name):
-                formatter.write_dl([o.get_help_record(ctx) for o in opts])
+                formatter.write_dl([r for r in (o.get_help_record(ctx) for o in opts) if r])
 
-        if other_options:
+        # Hidden options (e.g. deprecated aliases) have no help record.
+        other_records = [r for r in (o.get_help_record(ctx) for o in other_options) if r]
+        if other_records:
             with formatter.section('Other Options'):
-                formatter.write_dl([o.get_help_record(ctx) for o in other_options])
+                formatter.write_dl(other_records)

@@ -164,7 +164,7 @@ def fisher_test(protein_list,threshold,component,path_def,starting_proteins,
         for i in sorted(fisher_value):
             for j in fisher_value[i]:
                 temp_gene=[]
-                for k in list(set(protein_list).intersection(set(protein_annotation[j]))):
+                for k in sorted(set(protein_list).intersection(set(protein_annotation[j]))):
                     temp_gene.append(uniprot_to_gene.get(k,k))
                 f2.write(j+"\t"+str(i)+"\t"+str(fisherset[j])+"\t"+str(len(list(set(starting_proteins).intersection(set(protein_annotation[j])))))+"\t"+descr[j]+"\t"+"\t".join(temp_gene)+"\n")
 
