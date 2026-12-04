@@ -153,8 +153,8 @@ def generate_nets(res_folder, network, uniprot_to_gene, kde_cutoff, rwr_threshol
                 module_files = [file_name for file_name in files 
                                 if ("increased_module_" in file_name) and 
                                     (("_cluster_"+i+".txt") in file_name)]
-                # nf-cell2organoid: in module order, not os.listdir()'s filesystem-dependent order,
-                # which set the graphml's attribute order, module colours and multi-module labels
+                # In module order: os.listdir()'s order depends on the filesystem and would change
+                # the graphml's attribute order, module colours and multi-module labels.
                 module_files = sorted(module_files, key=lambda f: int(f.split("_")[2]))
                 # Get the module name, such as "module_0".
                 modules = []
@@ -254,8 +254,8 @@ def generate_nets(res_folder, network, uniprot_to_gene, kde_cutoff, rwr_threshol
                 module_files = [file_name for file_name in files 
                                 if ("decreased_module_" in file_name) and 
                                     (("_cluster_"+i+".txt") in file_name)]
-                # nf-cell2organoid: in module order, not os.listdir()'s filesystem-dependent order,
-                # which set the graphml's attribute order, module colours and multi-module labels
+                # In module order: os.listdir()'s order depends on the filesystem and would change
+                # the graphml's attribute order, module colours and multi-module labels.
                 module_files = sorted(module_files, key=lambda f: int(f.split("_")[2]))
                 # Get the module name, such as "module_0".
                 modules = []

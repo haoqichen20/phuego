@@ -3,7 +3,6 @@
 import numpy as np
 import igraph as ig
 from .utils import fisher_test
-#from utils import fisher_test
 
 def layer_pageranks(network, seeds, seeds_pos, seeds_neg, ini_pos, ini_neg, damping):
     """
