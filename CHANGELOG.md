@@ -14,6 +14,7 @@ phuego package, together with fixes made in the nf-cell2organoid pipeline and ne
       KDr (KEGG drug) and Dc (DisGeNET curated).
     - Support for the support_data_045 dataset: per-protein similarity files named <UniProtID>.txt
       (as well as <UniProtID>_all.txt), and the gic, resnikbma and consensus similarities.
+    - Pre-made support data for mouse (support_data_03), with the gic, resnikbma and consensus similarities.
     - -ld sc (receptor/transcription factor layers from receptor_tf.txt) is documented in the CLI help.
     - The support folder is checked before running, listing any missing file and the available
       similarity types.
