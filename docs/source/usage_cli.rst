@@ -87,7 +87,7 @@ Damping factors
 
 Damping factor dictates the behaviour of the random walk with restart process, 
 which is implemented by the 
-`personalized_pagerank <https://igraph.org/python/doc/api/igraph._igraph.GraphBase.html#personalized_pagerank>`
+`personalized_pagerank <https://python.igraph.org/en/stable/api/igraph.GraphBase.html#igraph.GraphBase.personalized_pagerank>`
 algorithm. Specifically, at every step of the random walk, there is a probability of **1 - damping** of restarting.
 Since the personalized_pagerank algorithm is used in three steps of phuEGO, there are three parameters for this. 
 These parameters have limited influence of the final results. 
