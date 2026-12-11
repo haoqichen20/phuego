@@ -1,6 +1,6 @@
 # phuEGO Version History
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-11
 
 Merges the phuego2 release (single-cell support and optimal KDE cutoff search) into the
 phuego package, together with fixes made in the nf-cell2organoid pipeline and new bug fixes.

@@ -3,6 +3,7 @@ message: "If you use phuEGO, please cite the publication below."
 title: "phuEGO"
 type: software
 version: 2.0.0
+date-released: "2026-12-11"
 license: GPL-3.0-only
 repository-code: "https://github.com/haoqichen20/phuego"
 url: "https://phuego.readthedocs.io/en/latest/"
