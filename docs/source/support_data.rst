@@ -141,8 +141,8 @@ same way. See the workflow's README for the details and for how to recreate both
 
 .. _create:
 
-Creating dataset with customized reference network (Beta)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Creating dataset with customized reference network
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ builds support data in
 the layout phuEGO reads. It can recreate support_data_045 and support_data_03, build a new dataset
@@ -151,5 +151,5 @@ or use a network or GO annotation of your own, for human or other species. See i
 usage.
 
 For large networks such as the `IntAct <https://www.ebi.ac.uk/intact/home>`__ used in the publication,
-the pipeline would require large memory and multiple cores to be executed. Thus, the pipeline should be
-run on a server rather than personal computers.
+the pipeline requires large memory and multiple cores, so it should be run on a server rather than a
+personal computer.

@@ -6,8 +6,7 @@ Overview
 
 Phuego output numerous files generated at each steps of the algorithm,
 organized into a folder structure. The diagram below shows the folder structure,
-highlighting in red the key output of phuEGO. 
-(**TODO**: in future update, option will be added to turn off the verbose output) 
+highlighting in red the key output of phuEGO.
 If the user prefers to navigate the files without the deep folder structure, 
 they could use the flag **–dont_convert2folder**.
 
