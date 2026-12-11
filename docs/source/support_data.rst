@@ -1,15 +1,15 @@
-Preparing supporting dataset
-============================
+Preparing the support dataset
+=============================
 
-After :doc:`installation <installation>`, a supporting dataset need to be prepared. This
+After :doc:`installation <installation>`, a support dataset needs to be prepared. It
 contains the base and randomized networks populated with pre-calculated protein-protein
-semantic similarity (semsim) for the network propagation, as well as various genesets for enrichment analysis.
+semantic similarity (semsim) for the network propagation, as well as various gene sets for enrichment analysis.
 For details, refer to the :ref:`publication <citation>`.
 
 Pre-made datasets exist for human (ID 9606) and mouse (ID 10090). For human, the current dataset
 (**support_data_045**) is the recommended one, for both phosphoproteomics and single-cell analyses.
 The legacy **slim** dataset used in the original publication remains available on Zenodo. For mouse,
-use **support_data_03**. **Alternatively**, the users can
+use **support_data_03**. **Alternatively**, users can
 :ref:`create <create>` customized reference networks (e.g., for other species or networks) using
 a `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ provided separately.
 
@@ -25,7 +25,7 @@ a `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ provided
      - gic, resnikbma, consensus
      - gic
    * - Reference network
-     - IntAct, 15,179 proteins, 147,733 interactions
+     - IntAct and OmniPath, 15,179 proteins, 147,733 interactions
      - IntAct and OmniPath, 9,437 proteins, 34,018 interactions
      - IntAct, larger network used in the publication
    * - Layer definitions (**-ld**)
@@ -79,7 +79,7 @@ Downloading the pre-made dataset
 .. container::
 
     **Legacy slim dataset.** Deposited on `Zenodo <https://zenodo.org/records/10839901>`__.
-    We recommend using the zenodo-get packages for downloading.
+    We recommend using the zenodo-get package for downloading.
 
     .. code-block:: bash
 
@@ -88,7 +88,7 @@ Downloading the pre-made dataset
         zenodo_get 10839901
         tar -xzf support_data_slim.tar.gz
 
-    If tar is not available, the following Python code might be used:
+    If tar is not available, the following Python code can be used:
 
     .. code-block:: python
 
@@ -141,15 +141,14 @@ same way. See the workflow's README for the details and for how to recreate both
 
 .. _create:
 
-Creating dataset with customized reference network
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Creating a dataset with a customized reference network
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The `Nextflow pipeline <https://github.com/haoqichen20/phuego_support>`__ builds support data in
 the layout phuEGO reads. It can recreate support_data_045 and support_data_03, build a new dataset
-from public data,
-or use a network or GO annotation of your own, for human or other species. See its README for
-usage.
+from public data, or use a network or GO annotation of your own, for human or other species. See its
+README for usage.
 
-For large networks such as the `IntAct <https://www.ebi.ac.uk/intact/home>`__ used in the publication,
+For large networks such as the `IntAct <https://www.ebi.ac.uk/intact/home>`__ network used in the publication,
 the pipeline requires large memory and multiple cores, so it should be run on a server rather than a
 personal computer.

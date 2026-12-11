@@ -5,7 +5,7 @@
 
 # phuEGO: a network-based method to reconstruct active signalling pathways
 
-phuEGO is a network-based method to reconstruct active signalling pathways from phosphoproteomics datasets. It combines three-layer network propagation with ego network decomposition to provide small networks comprising active functional signalling modules. PhuEGO boosts the signal-to-noise ratio from global phosphoproteomics datasets, enriches the resulting networks for functional phosphosites and allows the improved comparison and integration across datasets.
+phuEGO is a network-based method to reconstruct active signalling pathways from phosphoproteomics datasets. It combines three-layer network propagation with ego network decomposition to provide small networks comprising active functional signalling modules. PhuEGO boosts the signal-to-noise ratio from global phosphoproteomics datasets, enriches the resulting networks for functional phosphosites and allows improved comparison and integration across datasets.
 
 Since version 2.0.0, phuEGO also analyses single-cell RNA-seq data (receptor and transcription factor activities as seeds, `-ld sc`, `-ss resnikbma`) and searches for the optimal KDE cutoff by default (`-k optimal`).
 
@@ -19,8 +19,8 @@ phuego main -sf path/to/support_data_045/ -rf results/ -i protein_list.txt
 phuego main -sf path/to/support_data_045/ -rf results/ -i seeds.txt -ss resnikbma -ld sc -fg P,RT,K
 ```
 
-Refer to [documentation](https://phuego.readthedocs.io/en/latest/) for details on installation and execution.
-The package is currently distributed with [PyPI](https://pypi.org/project/phuego/).
+Refer to the [documentation](https://phuego.readthedocs.io/en/latest/) for details on installation and execution.
+The package is distributed through [PyPI](https://pypi.org/project/phuego/).
 
 phuEGO needs a support dataset containing the processed reference network with semantic similarity:
 
@@ -47,4 +47,4 @@ The Python package and command line interface were developed by Haoqi Chen ([@ha
 
 The optimal KDE cutoff search and single-cell support were developed by Thodoris Koutsandreas at [EMBL-EBI](https://www.ebi.ac.uk/).
 
-The version 2.0.0 update of the package is developed by João Cavalcante ([@jvfe](https://github.com/jvfe)).
+The version 2.0.0 update of the package was developed by João Cavalcante ([@jvfe](https://github.com/jvfe)).

@@ -7,11 +7,11 @@ network propagation with ego network decomposition to provide small
 networks comprising active functional signalling modules. phuEGO boosts
 the signal-to-noise ratio from global phosphoproteomics datasets,
 enriches the resulting networks for functional phosphosites and allows
-the improved comparison and integration across datasets.
+improved comparison and integration across datasets.
 
-The Python package offers a command line interface (CLI) that implement
-the method. Please follow the :ref:`documentation` below **step-by-step** for
-setting up and running your analysis.
+The Python package offers a command line interface (CLI) that implements
+the method. Please follow the :ref:`documentation` below **step by step** to
+set up and run your analysis.
 
 
 .. _documentation:
@@ -70,16 +70,16 @@ Please cite phuEGO if you use it in your analysis.
 Contributors
 ------------
 
-The algorithm and initial scripts of phuEGO are developed by Girolamo
+The algorithm and initial scripts of phuEGO were developed by Girolamo
 Giudice (`@girolamogiudice <https://github.com/girolamogiudice>`__) and
 Evangelia Petsalaki at `EMBL-EBI <https://www.ebi.ac.uk/>`__.
 
-The Python package and CLI application are developed by Haoqi Chen
+The Python package and CLI application were developed by Haoqi Chen
 (`@haoqichen20 <https://github.com/haoqichen20>`__) at
 `EMBL-EBI <https://www.ebi.ac.uk/>`__.
 
-The optimal KDE cutoff search and single-cell support are developed by
+The optimal KDE cutoff search and single-cell support were developed by
 Thodoris Koutsandreas at `EMBL-EBI <https://www.ebi.ac.uk/>`__.
 
-The version 2.0.0 update of the package is developed by João Cavalcante
+The version 2.0.0 update of the package was developed by João Cavalcante
 (`@jvfe <https://github.com/jvfe>`__).

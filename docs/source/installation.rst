@@ -7,7 +7,7 @@ phuEGO requires Python 3.8 - 3.12.
 
       pip install phuego
 
-Check version and commands of CLI:
+Check the version and commands of the CLI:
 
    .. code-block:: bash
       
@@ -15,7 +15,7 @@ Check version and commands of CLI:
       phuego --help
 
 The CLI currently offers three commands: mock, test and main. 
-The mock and test are for testing/tutorial purposes (see :doc:`Testing the package <mock_test_run>`).
+The mock and test commands are for testing and tutorial purposes (see :doc:`Testing the package <mock_test_run>`).
 Users can check the parameters for each command separately. For example:
 
    .. code-block:: bash
