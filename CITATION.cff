@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use phuEGO, please cite the publication below."
+title: "phuEGO"
+type: software
+version: 2.0.0
+date-released: "2026-12-11"
+license: GPL-3.0-only
+repository-code: "https://github.com/haoqichen20/phuego"
+url: "https://phuego.readthedocs.io/en/latest/"
+abstract: >-
+  Network propagation-based extraction of active signalling modules from
+  phosphoproteomics and single-cell omics data.
+keywords:
+  - phosphoproteomics
+  - single-cell RNA-seq
+  - network propagation
+authors:
+  - given-names: Girolamo
+    family-names: Giudice
+    orcid: "https://orcid.org/0000-0002-5359-8208"
+  - given-names: Haoqi
+    family-names: Chen
+    orcid: "https://orcid.org/0000-0003-0635-6596"
+  - given-names: Thodoris
+    family-names: Koutsandreas
+    orcid: "https://orcid.org/0000-0002-0659-7245"
+  - given-names: João
+    family-names: Cavalcante
+    orcid: "https://orcid.org/0000-0001-7513-7376"
+  - given-names: Evangelia
+    family-names: Petsalaki
+    orcid: "https://orcid.org/0000-0002-8294-2995"
+preferred-citation:
+  type: article
+  title: "phuEGO: A Network-Based Method to Reconstruct Active Signaling Pathways From Phosphoproteomics Datasets"
+  authors:
+    - given-names: Girolamo
+      family-names: Giudice
+      orcid: "https://orcid.org/0000-0002-5359-8208"
+    - given-names: Haoqi
+      family-names: Chen
+      orcid: "https://orcid.org/0000-0003-0635-6596"
+    - given-names: Thodoris
+      family-names: Koutsandreas
+      orcid: "https://orcid.org/0000-0002-0659-7245"
+    - given-names: Evangelia
+      family-names: Petsalaki
+      orcid: "https://orcid.org/0000-0002-8294-2995"
+  journal: "Molecular & Cellular Proteomics"
+  volume: 23
+  issue: 6
+  start: 100771
+  year: 2024
+  month: 6
+  publisher:
+    name: Elsevier BV
+  issn: "1535-9476"
+  doi: "10.1016/j.mcpro.2024.100771"
+  url: "https://doi.org/10.1016/j.mcpro.2024.100771"

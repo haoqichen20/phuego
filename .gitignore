@@ -7,3 +7,5 @@ phuego/temp/
 
 err_ph.txt
 log_ph.txt
+tests/__pycache__/
+.pytest_cache/

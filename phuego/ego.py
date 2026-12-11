@@ -3,6 +3,7 @@
 from .utils import denoise_square
 from .utils import calc_kde
 from .utils import fisher_test
+from .kde_optimization import KDEoptimization
 import numpy as np
 import igraph
 from scipy.spatial.distance import jensenshannon
@@ -16,15 +17,56 @@ def ego_filtering(network, pval, seeds, sim, zscores_global, kde_cutoff,
     nodes=subnet.vs["name"]
     n_nodes=subnet.vcount()
     position_nodes={k: v for v, k in enumerate(nodes)}
-    seed_nodes=list(set(seeds).intersection(set(nodes)))
+    seed_nodes=sorted(set(seeds).intersection(set(nodes)))
+    
+    if 'optimal' in kde_cutoff:
+        kde_values_to_run = list(np.arange(0, 1, 0.01).round(2))
+    else:
+        kde_values_to_run = kde_cutoff[:]
+    
     nodes_kde=ego_friends(subnet=subnet,
                           position_nodes=position_nodes,
                           seed_nodes=seed_nodes,
                           sim=sim,
                           zscores=zscores_global,
-                          kde_cutoff=kde_cutoff,
+                          kde_cutoff=kde_values_to_run,
                           damping_ego_decomposition=damping_ego_decomposition,
                           )
+
+    if 'optimal' in kde_cutoff:
+        # run optimization
+        kde_signature_nodes = {}
+        kde_isolated_nodes = {}
+        for kde, kde_dict in nodes_kde.items():
+            signature = []
+            isolated_nodes = []
+            for seed_node, seed_node_sig in kde_dict.items():
+                if len(seed_node_sig) == 1:
+                    isolated_nodes.append([seed_node])
+                else:
+                    signature.extend(seed_node_sig)
+            kde_signature_nodes.update({kde:signature})
+            kde_isolated_nodes.update({kde:isolated_nodes})
+        
+        kdeopt_obj = KDEoptimization(signatures_dict=kde_signature_nodes,
+                                     isolated_nodes_dict=kde_isolated_nodes)
+        kdeopt_obj.calculate_pagerank_vectors(network, isolated_nodes_weight='adjustable')
+        new_start_point = kdeopt_obj.update_start_point()
+        W, component_i = kdeopt_obj.nmf_worker(start_point=new_start_point)
+        nmf_optimal_point = W.iloc[W.iloc[:,component_i].argmax()].name
+        
+        # modify the nodes_kde dictionary
+        nodes_kde.update({'optimal':nodes_kde[nmf_optimal_point]})
+        to_remove = set(nodes_kde.keys()).difference(kde_cutoff)
+        for kde in to_remove:
+            del nodes_kde[kde]
+        F=open(res_folder+"optimization_results.txt", "a")
+        F.write('The optimal KDE cutoff for the '+direction+' sub-network is '+str(nmf_optimal_point)+'.\n')
+        F.close()
+    else:
+        pass
+
+
     
     # Fisher test and write results.
     supernodes,all_nodes=write_results(nodes_kde=nodes_kde,
@@ -37,7 +79,9 @@ def ego_filtering(network, pval, seeds, sim, zscores_global, kde_cutoff,
                                        fisher_geneset=fisher_geneset, 
                                        fisher_threshold=fisher_threshold,
                                        )
-    return supernodes,all_nodes
+    return supernodes, all_nodes
+
+
 
 def ego_friends(subnet,position_nodes,seed_nodes,sim,zscores,kde_cutoff,damping_ego_decomposition):
 
@@ -78,7 +122,7 @@ def ego_friends(subnet,position_nodes,seed_nodes,sim,zscores,kde_cutoff,damping_
 
                 distances=dict.fromkeys(first_shell,1)
                 nodes_id=ego.vs.indices
-                second_shell=list(set(nodes_id).difference(set(first_shell+[position_ego[i[1]]])))
+                second_shell=sorted(set(nodes_id).difference(set(first_shell+[position_ego[i[1]]])))
                 for j in second_shell:
                     distances[j]=2
                 distances[position_ego[i[1]]]=0
@@ -137,7 +181,7 @@ def ego_friends(subnet,position_nodes,seed_nodes,sim,zscores,kde_cutoff,damping_
                             nodes_sim.append(k[1])
                         if dist[k[0]]>grid_threshold_dist:
                             nodes_dist.append(k[1])
-                    nodes_kde[j][i[1]]=list(set(nodes_sim).intersection(nodes_dist))
+                    nodes_kde[j][i[1]]=sorted(set(nodes_sim).intersection(nodes_dist))
 
     return nodes_kde
 
@@ -156,7 +200,8 @@ def write_results(nodes_kde, seed_nodes, kde_cutoff, direction, uniprot_to_gene,
             if len(nodes_kde[j][k])>=2:
                 supernodes[j][k]=nodes_kde[j][k]
                 fisher_proteins.update(nodes_kde[j][k])
-                
+        f2.close()
+        all_nodes[j]=sorted(fisher_proteins)
         if fisher_proteins:
             # Create filename for fisher output.
             fname = direction+"_sig_fisher_"+str(j)
@@ -169,5 +214,4 @@ def write_results(nodes_kde, seed_nodes, kde_cutoff, direction, uniprot_to_gene,
                         uniprot_to_gene=uniprot_to_gene,
                         geneset_path=geneset_path,
                         )
-            all_nodes[j]=list(fisher_proteins)
     return supernodes,all_nodes

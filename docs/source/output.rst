@@ -44,7 +44,7 @@ Conceptually, the modules resemble a canonical signalling "pathway". Geneset ove
 is performed for the protein list of each module separately to annotate the module function (/direction/KDE_cutoff/modules/module_n/fisher/). 
 By comparing this with the test result of the seeds (in /seed_fisher), the user can examine whether phuEGO indeed boosts the signal from the seeds. 
 The geneset database are
-part of the supporting database. In total, 8 databases are included, and
+part of the supporting database. In total, 11 databases are included, and
 one or more databases can be specified by providing abbreviation to the
 **–fg** parameter.
 
@@ -58,8 +58,19 @@ one or more databases can be specified by providing abbreviation to the
    -RT: enrichment against Reactome when all the hierarchy is considered. Output file: RTfisher.txt
    -D: enrichment against DisGenenet. Output file: Dfisher.txt
    -B: enrichment against Bioplanet. Output file: Bfisher.txt
+   -KDi: enrichment against KEGG disease. Output file: KDifisher.txt
+   -KDr: enrichment against KEGG drug. Output file: KDrfisher.txt
+   -Dc: enrichment against DisGenenet (curated). Output file: Dcfisher.txt
 
 
+
+
+Optimal KDE cutoff
+~~~~~~~~~~~~~~~~~~
+
+When **-k** contains ``optimal`` (the default), the results for the selected cutoff are stored in
+``/direction/KDE_optimal/`` with the same structure as the fixed cutoffs (``/direction/KDE_0.85/``).
+The cutoff selected for each direction is written to ``optimization_results.txt`` in the result folder.
 
 
 Intermediate results

@@ -1,7 +1,7 @@
 Installation
 ============
 
-phuEGO require python version 3.8 - 3.13.
+phuEGO requires Python 3.8 - 3.12.
 
    .. code-block:: bash
 

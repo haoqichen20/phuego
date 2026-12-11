@@ -2,11 +2,12 @@
 
 import igraph as ig
 import numpy as np
-import pandas as pd
 import sys
-import os.path
+import os
 from .utils import load_gene_names
 from .utils import add_trailing_slash
+from .params import (check_damping, parse_kde_cutoff, parse_fisher_geneset,
+                     resolve_layer_path, geneset_folder, check_support_folder)
 from .utils import convert_result
 from .utils import fisher_test
 from .load_seeds import load_seeds
@@ -15,64 +16,50 @@ from .ego2module import merge_egos
 from .generate_net import graph_to_df
 
 
+
 # one liner function of phuego package.
-def phuego_mock(support_data_folder, res_folder, test_path, 
-           fisher_geneset, fisher_threshold, fisher_background,
-           ini_pos, ini_neg, damping_seed_propagation, damping_ego_decomposition, 
-           damping_module_detection, 
-           kde_cutoff, use_existing_rwr = False, convert2folder=False,
-           include_isolated_egos_in_KDE_net=False,
-           net_format="ncol",):
+def phuego_mock(support_data_folder, res_folder, input_file, fisher_geneset, 
+                fisher_threshold, fisher_background, ini_pos, ini_neg, 
+                damping_seed_propagation, damping_ego_decomposition, 
+                damping_module_detection, kde_cutoff, use_existing_rwr = False,
+                convert2folder=False, include_isolated_egos_in_KDE_net=False,
+                net_format="ncol",):
     """
-    Formatting user input.
-    """               
-    # Force the folder paths to end with /.
+    Formatting and validating user input.
+    """
     support_data_folder = add_trailing_slash(support_data_folder)
     res_folder = add_trailing_slash(res_folder)
-        
-#     # Force damping to be [0.5, 0.95]
-#     if type(damping) is not float:
-#            sys.exit("damping should be a float number within range [0.5, 0.95]")
-#     if damping < 0.5 or damping > 0.95:
-#            sys.exit("damping should be a float number within range [0.5, 0.95]")
-    
-    # Force kde_cutoff input to be list and within [0.5, 0.95]
-    if type(kde_cutoff) is not list:
-           kde_cutoff = [ kde_cutoff ]
-    for kde in kde_cutoff:
-           if kde < 0.5 or kde > 0.95:
-                  sys.exit("kde_cutoff should be within range [0.5, 0.95]")
 
-    # Force the fisher_geneset input to be list.
-    if type(fisher_geneset) is not list:
-           fisher_geneset = [ fisher_geneset ]
-    for geneset in fisher_geneset:
-           if geneset not in ["C","F","D","P","R","K","RT","B"]:
-                  sys.exit("fisher genesets should be chosen from C,F,D,P,R,K,RT,B")                  
-                  
+    check_damping("damping_seed_propagation", damping_seed_propagation)
+    check_damping("damping_ego_decomposition", damping_ego_decomposition)
+    check_damping("damping_module_detection", damping_module_detection)
+    kde_cutoff = parse_kde_cutoff(kde_cutoff)
+    fisher_geneset = parse_fisher_geneset(fisher_geneset)
+
     """
-    Create support data paths.
-    """       
+    Create support data paths. The mock run always uses gic similarity and phos layers.
+    """
+    semsim = "gic"
     # Networks
-    network_path = support_data_folder + "networks/gic.txt"
-    network_raw_path = support_data_folder + "networks/gic_raw.txt"
-    network_random_path = support_data_folder + "networks/gic_random/"
+    network_path = support_data_folder + f"networks/{semsim}.txt"
+    network_raw_path = support_data_folder + f"networks/{semsim}_raw.txt"
+    network_random_path = support_data_folder + f"networks/{semsim}_random/"
     # Protein annotation, ID mapping
-    layer_path = support_data_folder + "pfam_domains.txt"
+    layer_path = resolve_layer_path("phos", support_data_folder)
     uniprot_to_gene_path = support_data_folder + "uniprot_to_gene.tab"
     # Semantic similarity
-    sim_mean_std_path = support_data_folder + "gic_mean_std.txt"
-    sim_all_folder_path = support_data_folder + "gic_sim/"
+    sim_mean_std_path = support_data_folder + f"{semsim}_mean_std.txt"
+    sim_all_folder_path = support_data_folder + f"{semsim}_sim/"
     # Genesets.
-    if(fisher_background == "proteome"):
-       geneset_path = support_data_folder + "proteome/"
-    elif(fisher_background == "intact"):
-       geneset_path = support_data_folder + "intact/"
-    else:
-       sys.exit("Please provide a valid fisher background, either proteome or intact.")
+    geneset_path = geneset_folder(support_data_folder, fisher_background)
+    check_support_folder(support_data_folder, semsim, layer_path, geneset_path, fisher_geneset)
+    os.makedirs(res_folder, exist_ok=True)
+    # Written by the optimal KDE search; start fresh when a result folder is reused.
+    if os.path.exists(res_folder + "optimization_results.txt"):
+        os.remove(res_folder + "optimization_results.txt")
 
     """
-    load network.
+    Load network.
     """
     network = ig.Graph.Read_Ncol(network_path, weights=True, directed=False)
     graph_nodes=network.vs["name"]
@@ -92,7 +79,7 @@ def phuego_mock(support_data_folder, res_folder, test_path,
                      layer_path=layer_path,
                      sim_mean_std_path=sim_mean_std_path,
                      sim_all_folder_path=sim_all_folder_path,
-                     test_path=test_path,
+                     input_file=input_file,
                      graph_nodes=graph_nodes,
                      )
     
@@ -102,25 +89,25 @@ def phuego_mock(support_data_folder, res_folder, test_path,
     # On genuine and randomized netowrk.
     # TIME CONSUMING: skip and use existing result by 'use_existing_rwr = True'
     if(use_existing_rwr):
-           pass
+        pass
     else:
-           rwr_values_mock(network=network, 
-                      graph_nodes=graph_nodes, 
-                      ini_pos=ini_pos,
-                      ini_neg=ini_neg,
-                      seeds=seeds,
-                      seeds_pos=seeds_pos,
-                      seeds_neg=seeds_neg,
-                      network_path=network_path,
-                      network_random_path=network_random_path,
-                      damping_seed_propagation=damping_seed_propagation,
-                      res_folder=res_folder,
-                     )
-    
+        rwr_values_mock(network=network, 
+                        graph_nodes=graph_nodes,
+                        ini_pos=ini_pos,
+                        ini_neg=ini_neg,
+                        seeds=seeds,
+                        seeds_pos=seeds_pos,
+                        seeds_neg=seeds_neg,
+                        network_path=network_path,
+                        network_random_path=network_random_path,
+                        damping_seed_propagation=damping_seed_propagation,
+                        res_folder=res_folder,
+                        )
+
     """
     Split the pvalues.
     """
-    # pvalues is imported from file in res_folder.
+    # pvalue tables are imported from file in res_folder.
     pvalues_pos, pvalues_neg = pvalue_split_mock(res_folder=res_folder,
                                                  seeds=seeds,
                                                  graph_nodes=graph_nodes,
@@ -134,66 +121,66 @@ def phuego_mock(support_data_folder, res_folder, test_path,
     EGO.
     """
     if pvalues_pos:
-           nodes_kde_pos, all_nodes_pos = ego_filtering(network=network,
-                                   pval=pvalues_pos,
-                                   seeds=seeds_pos,
-                                   sim=ssim,
-                                   zscores_global=zscores_global,
-                                   kde_cutoff=kde_cutoff,
-                                   direction="increased",
-                                   uniprot_to_gene=uniprot_to_gene,
-                                   res_folder=res_folder,
-                                   geneset_path=geneset_path,
-                                   fisher_geneset=fisher_geneset,
-                                   fisher_threshold=fisher_threshold,
-                                   damping_ego_decomposition=damping_ego_decomposition,
-                                   )
+        nodes_kde_pos, all_nodes_pos = ego_filtering(network=network,
+                                                     pval=pvalues_pos,
+                                                     seeds=seeds_pos,
+                                                     sim=ssim,
+                                                     zscores_global=zscores_global,
+                                                     kde_cutoff=kde_cutoff,
+                                                     direction="increased",
+                                                     uniprot_to_gene=uniprot_to_gene,
+                                                     res_folder=res_folder,
+                                                     geneset_path=geneset_path,
+                                                     fisher_geneset=fisher_geneset,
+                                                     fisher_threshold=fisher_threshold,
+                                                     damping_ego_decomposition=damping_ego_decomposition,
+                                                     )
     if pvalues_neg:
-           nodes_kde_neg, all_nodes_neg = ego_filtering(network=network,
-                                   pval=pvalues_neg,
-                                   seeds=seeds_neg,
-                                   sim=ssim,
-                                   zscores_global=zscores_global,
-                                   kde_cutoff=kde_cutoff,
-                                   direction="decreased",
-                                   uniprot_to_gene=uniprot_to_gene,
-                                   res_folder=res_folder,
-                                   geneset_path=geneset_path,
-                                   fisher_geneset=fisher_geneset,
-                                   fisher_threshold=fisher_threshold,
-                                   damping_ego_decomposition=damping_ego_decomposition,
-                                   )
+        nodes_kde_neg, all_nodes_neg = ego_filtering(network=network,
+                                                     pval=pvalues_neg,
+                                                     seeds=seeds_neg,
+                                                     sim=ssim,
+                                                     zscores_global=zscores_global,
+                                                     kde_cutoff=kde_cutoff,
+                                                     direction="decreased",
+                                                     uniprot_to_gene=uniprot_to_gene,
+                                                     res_folder=res_folder,
+                                                     geneset_path=geneset_path,
+                                                     fisher_geneset=fisher_geneset,
+                                                     fisher_threshold=fisher_threshold,
+                                                     damping_ego_decomposition=damping_ego_decomposition,
+                                                     )
     
     """
     Module.
     """
     if all_nodes_pos:
-           merge_egos(network=network_raw,
-                     kde_cutoff=kde_cutoff,
-                     res_folder=res_folder,
-                     uniprot_to_gene=uniprot_to_gene,
-                     direction="increased",
-                     supernodes=nodes_kde_pos,
-                     all_nodes=all_nodes_pos,
-                     geneset_path=geneset_path,
-                     fisher_geneset=fisher_geneset,
-                     fisher_threshold=fisher_threshold,
-                     damping_module_detection=damping_module_detection,
-                     )
+        merge_egos(network=network_raw,
+                   kde_cutoff=kde_cutoff,
+                   res_folder=res_folder,
+                   uniprot_to_gene=uniprot_to_gene,
+                   direction="increased",
+                   supernodes=nodes_kde_pos,
+                   all_nodes=all_nodes_pos,
+                   geneset_path=geneset_path,
+                   fisher_geneset=fisher_geneset,
+                   fisher_threshold=fisher_threshold,
+                   damping_module_detection=damping_module_detection,
+                   )
            
     if all_nodes_neg:
-           merge_egos(network=network_raw,
-                     kde_cutoff=kde_cutoff,
-                     res_folder=res_folder,
-                     uniprot_to_gene=uniprot_to_gene,
-                     direction="decreased",
-                     supernodes=nodes_kde_neg,
-                     all_nodes=all_nodes_neg,
-                     geneset_path=geneset_path,
-                     fisher_geneset=fisher_geneset,
-                     fisher_threshold=fisher_threshold,
-                     damping_module_detection=damping_module_detection,
-                     )
+        merge_egos(network=network_raw,
+                   kde_cutoff=kde_cutoff,
+                   res_folder=res_folder,
+                   uniprot_to_gene=uniprot_to_gene,
+                   direction="decreased",
+                   supernodes=nodes_kde_neg,
+                   all_nodes=all_nodes_neg,
+                   geneset_path=geneset_path,
+                   fisher_geneset=fisher_geneset,
+                   fisher_threshold=fisher_threshold,
+                   damping_module_detection=damping_module_detection,
+                   )
 
     """
     Output CytoScape compatible network files.
@@ -216,7 +203,8 @@ def phuego_mock(support_data_folder, res_folder, test_path,
 
 
 def rwr_values_mock(network, graph_nodes, ini_pos, ini_neg, seeds, seeds_pos, 
-               seeds_neg, network_path, network_random_path, damping_seed_propagation, res_folder):
+                    seeds_neg, network_path, network_random_path, 
+                    damping_seed_propagation, res_folder):
     
        number_of_nodes=network.vcount()
        empirical_rwr=np.zeros((6,number_of_nodes),dtype=float)
@@ -374,8 +362,8 @@ def rwr_values_mock(network, graph_nodes, ini_pos, ini_neg, seeds, seeds_pos,
        # return empirical_values,pvalues
 
 
-def pvalue_split_mock(res_folder, seeds, graph_nodes, 
-                      fisher_threshold, fisher_geneset, uniprot_to_gene, geneset_path):
+def pvalue_split_mock(res_folder, seeds, graph_nodes, fisher_threshold, 
+                      fisher_geneset, uniprot_to_gene, geneset_path):
     '''
     Separate the pvalues for upregulated/downregulated nodes.
     '''
@@ -475,7 +463,7 @@ def pvalue_split_mock(res_folder, seeds, graph_nodes,
 
 
 def generate_nets_mock(res_folder, network, uniprot_to_gene, kde_cutoff,
-                  include_isolated_egos_in_KDE_net,net_format,):
+                       include_isolated_egos_in_KDE_net, net_format,):
     if os.path.isdir(res_folder):
         gene_label=[]
         for i in network.vs["name"]:
@@ -593,7 +581,7 @@ def generate_nets_mock(res_folder, network, uniprot_to_gene, kde_cutoff,
                     seq=f1.readline()
                 # Label the KDE_increased vertices attribute with module name.
                 # This vertice attribute will be inherited to module_net when subgraph is induced.
-                KDE_increased.vs[module]=np.in1d(KDE_increased.vs["name"], list(nodes_module[module]))
+                KDE_increased.vs[module]=np.isin(KDE_increased.vs["name"], list(nodes_module[module]))
                 all_nodes.update(nodes_module[module])
             #write the net
             module_net=KDE_increased.induced_subgraph(all_nodes)
@@ -657,7 +645,7 @@ def generate_nets_mock(res_folder, network, uniprot_to_gene, kde_cutoff,
                     nodes_module[module].update(seq)
                     seq=f1.readline()
                 all_nodes.update(nodes_module[module])
-                KDE_decreased.vs[module]=np.in1d(KDE_decreased.vs["name"], list(nodes_module[module]))
+                KDE_decreased.vs[module]=np.isin(KDE_decreased.vs["name"], list(nodes_module[module]))
 
             #write the net
             module_net=KDE_decreased.induced_subgraph(all_nodes)

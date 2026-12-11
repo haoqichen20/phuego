@@ -55,7 +55,12 @@ def merge_egos(network, kde_cutoff, res_folder, uniprot_to_gene,
                 modules.append(nodes)
         
         fname = direction+"_supernodes_net_"+str(kde)+".txt"
-        supernodes_net.write(f=res_folder+fname,format="ncol")
+        if supernodes_net.vcount() == 0:
+            # No pair of egos is linked. igraph warns when it writes an empty
+            # graph as NCOL, so write the empty file directly.
+            open(res_folder+fname, "w").close()
+        else:
+            supernodes_net.write(f=res_folder+fname,format="ncol")
         write_modules(clustering=modules,
                       nodes=supernodes[kde],
                       kde=kde,

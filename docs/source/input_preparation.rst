@@ -7,7 +7,7 @@ The first column contains protein uniprot IDs and the second column contains
 The score dictates the probability by which the random walk process will restart
 from the associated node, subject to influence by the scores of other nodes
 within the same layer (read more about the algorithm 
-`personalized pagerank <https://igraph.org/python/doc/api/igraph._igraph.GraphBase.html#personalized_pagerank>`).
+`personalized pagerank <https://python.igraph.org/en/stable/api/igraph.GraphBase.html#igraph.GraphBase.personalized_pagerank>`).
 User can :ref:`view the example input data <example_input>`.
 
 .. _aggregation:

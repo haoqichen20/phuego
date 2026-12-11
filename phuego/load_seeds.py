@@ -1,10 +1,15 @@
 # -*- coding: utf-8 -*-
 
 import numpy as np
+import os
+import sys
 
 def layer_classification(layer_path):
     layer1=[]
     layer2=[]
+    # No layer file (layer_division 'one'): all seeds stay in one layer.
+    if layer_path is None:
+        return "",[],"",[]
     f1=open(layer_path)
 
     # Read first layer definition. 
@@ -28,7 +33,7 @@ def layer_classification(layer_path):
     return layer1_name, layer1, layer2_name, layer2
 
 def load_seeds(layer_path, sim_mean_std_path, sim_all_folder_path, 
-               test_path, graph_nodes):
+               input_file, graph_nodes):
     '''
     Loading seed nodes.
     '''
@@ -43,7 +48,7 @@ def load_seeds(layer_path, sim_mean_std_path, sim_all_folder_path,
         seq=f1.readline()
 
     # seed nodes.
-    f1 = open(test_path) 
+    f1 = open(input_file) 
     seq=f1.readline()
     ssim={}
     seeds_pos={}
@@ -63,32 +68,44 @@ def load_seeds(layer_path, sim_mean_std_path, sim_all_folder_path,
     # Classify seed nodes into layers.
     layer1_name,layer1,layer2_name,layer2=layer_classification(layer_path)
     if not layer1_name:
-        all_the_rest_pos=list(set(seeds_pos.keys()).intersection(set(graph_nodes)))
-        all_the_rest_neg=list(set(seeds_neg.keys()).intersection(set(graph_nodes)))
+        all_the_rest_pos=sorted(set(seeds_pos.keys()).intersection(set(graph_nodes)))
+        all_the_rest_neg=sorted(set(seeds_neg.keys()).intersection(set(graph_nodes)))
         seeds=[[],[],all_the_rest_pos,[],[],all_the_rest_neg]
         print("Input is retained as 1 layer.")
     elif not layer2_name:
-        layer1_pos=list((set(layer1).intersection(seeds_pos.keys())).intersection(set(graph_nodes)))
-        layer1_neg=list((set(layer1).intersection(seeds_neg.keys())).intersection(set(graph_nodes)))
-        all_the_rest_pos=list((set(seeds_pos.keys()).difference(set(layer1_pos))).intersection(set(graph_nodes)))
-        all_the_rest_neg=list((set(seeds_neg.keys()).difference(set(layer1_neg))).intersection(set(graph_nodes)))
+        layer1_pos=sorted((set(layer1).intersection(seeds_pos.keys())).intersection(set(graph_nodes)))
+        layer1_neg=sorted((set(layer1).intersection(seeds_neg.keys())).intersection(set(graph_nodes)))
+        all_the_rest_pos=sorted((set(seeds_pos.keys()).difference(set(layer1_pos))).intersection(set(graph_nodes)))
+        all_the_rest_neg=sorted((set(seeds_neg.keys()).difference(set(layer1_neg))).intersection(set(graph_nodes)))
         seeds=[layer1_pos,[],all_the_rest_pos,layer1_neg,[],all_the_rest_neg]
         print(f"Input is divided into 2 layers: {layer1_name} and all the rest.")
     else:
-        layer1_pos=list((set(layer1).intersection(seeds_pos.keys())).intersection(set(graph_nodes)))
-        layer1_neg=list((set(layer1).intersection(seeds_neg.keys())).intersection(set(graph_nodes)))
-        layer2_pos=list((set(layer2).intersection(seeds_pos.keys())).intersection(set(graph_nodes)))
-        layer2_neg=list((set(layer2).intersection(seeds_neg.keys())).intersection(set(graph_nodes)))
-        all_the_rest_pos=list((set(seeds_pos.keys()).difference(set(layer1_pos+layer2_pos))).intersection(set(graph_nodes)))
-        all_the_rest_neg=list((set(seeds_neg.keys()).difference(set(layer1_neg+layer2_neg))).intersection(set(graph_nodes)))
+        layer1_pos=sorted((set(layer1).intersection(seeds_pos.keys())).intersection(set(graph_nodes)))
+        layer1_neg=sorted((set(layer1).intersection(seeds_neg.keys())).intersection(set(graph_nodes)))
+        layer2_pos=sorted((set(layer2).intersection(seeds_pos.keys())).intersection(set(graph_nodes)))
+        layer2_neg=sorted((set(layer2).intersection(seeds_neg.keys())).intersection(set(graph_nodes)))
+        all_the_rest_pos=sorted((set(seeds_pos.keys()).difference(set(layer1_pos+layer2_pos))).intersection(set(graph_nodes)))
+        all_the_rest_neg=sorted((set(seeds_neg.keys()).difference(set(layer1_neg+layer2_neg))).intersection(set(graph_nodes)))
         seeds=[layer1_pos,layer2_pos,all_the_rest_pos,layer1_neg,layer2_neg,all_the_rest_neg]
         print(f"Input is divided into 3 layers: {layer1_name}, {layer2_name}, and all the rest.")
 
+    # Seeds that are not in the network are dropped above. Stop if none is left.
+    n_input=len(set(seeds_pos).union(seeds_neg))
+    n_mapped=len(set(node for _layer in seeds for node in _layer))
+    if n_mapped==0:
+        sys.exit(f"None of the {n_input} non-zero input proteins is in the network. "
+                 "Check that the first column holds UniProt accessions of the "
+                 "species the support data was built for (human by default).")
+    print(f"{n_mapped} of {n_input} non-zero input proteins are in the network.")
+
     # Semantic similarity for each seed node.
     ssim={}
-    for i in list(set([node for _layer in seeds for node in _layer])):
+    for i in sorted(set([node for _layer in seeds for node in _layer])):
         ssim[i]={}
-        fsim=open(sim_all_folder_path+'/'+i+"_all.txt")
+        if os.path.isfile(sim_all_folder_path+i+".txt"):
+            fsim=open(sim_all_folder_path+i+".txt")
+        else:
+            fsim=open(sim_all_folder_path+i+"_all.txt")
         # The first readline trim away the header.
         seq_sim=fsim.readline()
         seq_sim=fsim.readline()

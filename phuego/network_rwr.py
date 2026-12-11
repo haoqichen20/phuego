@@ -4,6 +4,48 @@ import numpy as np
 import igraph as ig
 from .utils import fisher_test
 
+def layer_pageranks(network, seeds, seeds_pos, seeds_neg, ini_pos, ini_neg, damping):
+    """
+    Personalised pagerank from the seeds of each of the 6 layers (3 increased,
+    3 decreased). Returns a (6, number of nodes) array in the order of
+    network.vs. Nodes in ini_pos (ini_neg) are removed from the network when
+    propagating the increased (decreased) layers and get a score of 0.
+    The input network is never modified.
+    """
+    rwr=np.zeros((6,network.vcount()),dtype=float)
+    removed={"pos": [] if ini_pos[0]=="False" else ini_pos,
+             "neg": [] if ini_neg[0]=="False" else ini_neg}
+    graphs={}
+    for layer, layer_seeds in enumerate(seeds):
+        if len(layer_seeds)==0:
+            continue
+        direction="pos" if layer<=2 else "neg"
+        if direction not in graphs:
+            to_delete=[v.index for v in network.vs.select(name_in=removed[direction])]
+            if to_delete:
+                graph=network.copy()
+                graph.delete_vertices(to_delete)
+                # delete_vertices keeps the relative order of the remaining vertices.
+                kept=np.setdiff1d(np.arange(network.vcount()), to_delete)
+            else:
+                graph=network
+                kept=None
+            graphs[direction]=(graph, kept)
+        graph, kept=graphs[direction]
+        seed_values=seeds_pos if direction=="pos" else seeds_neg
+        reset_vertex=np.zeros(graph.vcount())
+        for v in graph.vs.select(name_in=layer_seeds):
+            reset_vertex[v.index]=seed_values[v["name"]]
+        pagerank=np.array(graph.personalized_pagerank(reset=reset_vertex, directed=False,
+                                                      damping=damping, weights='weight',
+                                                      implementation='prpack'))
+        if kept is None:
+            rwr[layer]=pagerank
+        else:
+            rwr[layer, kept]=pagerank
+    return rwr
+
+
 def rwr_values(network, graph_nodes, ini_pos, ini_neg, seeds, layer1_name, layer2_name, seeds_pos, 
                seeds_neg, network_path, network_random_path, damping_seed_propagation, res_folder):
     
@@ -24,135 +66,24 @@ def rwr_values(network, graph_nodes, ini_pos, ini_neg, seeds, layer1_name, layer
     """
     Perform raw pagerank on the reference network.
     """
-    # Compile node list for deletion from reference network.
-    # This code is buggy as ini_neg will overwrite the to_delete of ini_pos.
-    # Will be updated to retain only one to_delete list and deleted from both pos/neg.
-    pos=False
-    if ini_pos[0]!="False":
-        pos=True
-        to_delete=[]
-        for j in network.vs.select(name_in=ini_pos):
-            to_delete.append(j.index)
-
-    neg=False
-    if ini_neg[0]!="False":
-        neg=True
-        to_delete=[]
-        for j in network.vs.select(name_in=ini_neg):
-            to_delete.append(j.index)
-
-    # Delete nodes and run pagerank.
-    flag_pos=0
-    flag_neg=0
-    for i in enumerate(seeds):
-        if len(i[1])>0:
-            if pos==True and flag_pos==0 and i[0]<=2:
-                network.delete_vertices(to_delete)
-                flag_pos=1
-            if neg==True and flag_neg==0 and i[0]>2:
-                network.delete_vertices(to_delete)
-                flag_neg=1
-
-            number_of_nodes=network.vcount()
-            reset_vertex=np.zeros(number_of_nodes)
-
-            for j in network.vs.select(name_in=i[1]):
-                if i[0]<=2:
-                    reset_vertex[j.index]=seeds_pos[j["name"]]
-                else:
-                    reset_vertex[j.index]=seeds_neg[j["name"]]
-            pagerank=np.array(network.personalized_pagerank(reset=reset_vertex,directed=False, damping=damping_seed_propagation, weights='weight',implementation='prpack'))
-            if flag_pos==1 and i[0]<=2:
-                for j in to_delete:
-                    pagerank=np.concatenate((pagerank[:j], [0], pagerank[j:]))
-
-            if flag_neg==1 and i[0]>2:
-                for j in to_delete:
-                    pagerank=np.concatenate((pagerank[:j], [0], pagerank[j:]))
-
-            empirical_rwr[i[0]]=pagerank
-
-        if i[0]==2 and pos==True:
-            network = ig.Graph.Read_Ncol(network_path, weights=True, directed=False)
-            pos=False
-            flag_pos=0
-            to_delete=[]
+    # Nodes listed in ini_pos/ini_neg are removed from the network while
+    # propagating the increased/decreased seeds respectively.
+    empirical_rwr=layer_pageranks(network, seeds, seeds_pos, seeds_neg,
+                                  ini_pos, ini_neg, damping_seed_propagation)
 
     # Populate array-format result into dict-format result.
     for i in enumerate(empirical_rwr.T):
         empirical_values[graph_nodes[i[0]]]=i[1]
 
-    
+
     """
     Perform pageranks on the randomised network.
     """
     for ii in range(1000):
-
-        # Initialize data structure for storing randomised-network pagerank values.
         network_random = ig.Graph.Read_Ncol(network_random_path+str(ii)+".txt", weights=True, directed=False)
         nodes=network_random.vs["name"]
-        number_of_nodes=network_random.vcount()
-        random_rwr=np.zeros((6,number_of_nodes),dtype=float)
-
-        # Compile node list for deletion from randomised network.
-        pos=False
-        if ini_pos[0]!="False":
-            pos=True
-            to_delete=[]
-            for j in network_random.vs.select(name_in=ini_pos):
-                to_delete.append(j.index)
-            
-        neg=False
-        if ini_neg[0]!="False":
-            neg=True
-            to_delete=[]
-            for j in network_random.vs.select(name_in=ini_neg):
-                to_delete.append(j.index)
-                
-        # Delete nodes and run pagerank.
-        flag_pos=0
-        flag_neg=0
-        for jj in enumerate(seeds):
-            if len(jj[1])>0:
-                if pos==True and flag_pos==0 and jj[0]<=2:
-                    network_random.delete_vertices(to_delete)
-                    flag_pos=1
-                if neg==True and flag_neg==0 and jj[0]>2:
-                    network_random.delete_vertices(to_delete)
-                    flag_neg=1
-
-                number_of_nodes=network_random.vcount()
-                reset_vertex=np.zeros(number_of_nodes)
-
-                for j in network_random.vs.select(name_in=jj[1]):
-                    if jj[0]<=2:
-                        reset_vertex[j.index]=seeds_pos[j["name"]]
-                    else:
-                        reset_vertex[j.index]=seeds_neg[j["name"]]
-                prandom=np.array(network_random.personalized_pagerank(reset=reset_vertex,directed=False, damping=damping_seed_propagation, weights='weight',implementation='prpack'))
-
-                if flag_pos==1 and jj[0]<=2:
-                    for j in to_delete:
-                        prandom=np.concatenate((prandom[:j], [0], prandom[j:]))
-
-                if flag_neg==1 and jj[0]>2:
-                    for j in to_delete:
-                        prandom=np.concatenate((prandom[:j], [0], prandom[j:]))
-
-                if jj[0]==2 and pos==True:
-                    network_random = ig.Graph.Read_Ncol(network_random_path+str(ii)+".txt", weights=True, directed=False)
-                    flag_pos=0
-                    pos=False
-                    to_delete=[]
-
-                random_rwr[jj[0]]=prandom
-            else:
-                if jj[0]==2:
-                    network_random = ig.Graph.Read_Ncol(network_random_path+str(ii)+".txt", weights=True, directed=False)
-                    flag_pos=0
-                    pos=False
-                    to_delete=[]
-        random_rwr=random_rwr.T
+        random_rwr=layer_pageranks(network_random, seeds, seeds_pos, seeds_neg,
+                                   ini_pos, ini_neg, damping_seed_propagation).T
         for i in enumerate(nodes):
             pvalues[i[1]]=np.add(pvalues[i[1]],np.greater(empirical_values[i[1]],random_rwr[i[0]]))
 
@@ -209,13 +140,13 @@ def pvalue_split(res_folder, seeds, graph_nodes, rwr_threshold,
             pvalues_neg.append(seq[0])
         seq=f1.readline()
 
-    pvalues_pos=list(set(pvalues_pos+seeds[0]+seeds[1]+seeds[2]))
-    pvalues_neg=list(set(pvalues_neg+seeds[3]+seeds[4]+seeds[5]))
+    pvalues_pos=sorted(set(pvalues_pos+seeds[0]+seeds[1]+seeds[2]))
+    pvalues_neg=sorted(set(pvalues_neg+seeds[3]+seeds[4]+seeds[5]))
     #perfrom fishertest on the seeds and rwr nodes
-    
+
     fname = "increased_rwr_fisher"
     fisher_test(protein_list=pvalues_pos,
-                starting_proteins=list(set(seeds[0]+seeds[1]+seeds[2])),
+                starting_proteins=sorted(set(seeds[0]+seeds[1]+seeds[2])),
                 fname=fname,
                 threshold=fisher_threshold,
                 component=fisher_geneset,
@@ -225,7 +156,7 @@ def pvalue_split(res_folder, seeds, graph_nodes, rwr_threshold,
                 )
     fname = "decreased_rwr_fisher"
     fisher_test(protein_list=pvalues_neg,
-            starting_proteins=list(set(seeds[3]+seeds[4]+seeds[5])),
+            starting_proteins=sorted(set(seeds[3]+seeds[4]+seeds[5])),
             fname=fname,
             threshold=fisher_threshold,
             component=fisher_geneset,
@@ -234,8 +165,8 @@ def pvalue_split(res_folder, seeds, graph_nodes, rwr_threshold,
             geneset_path=geneset_path,
             )
     fname = "increased_seed_fisher"
-    fisher_test(protein_list=list(set(seeds[0]+seeds[1]+seeds[2])),
-            starting_proteins=list(set(seeds[0]+seeds[1]+seeds[2])),
+    fisher_test(protein_list=sorted(set(seeds[0]+seeds[1]+seeds[2])),
+            starting_proteins=sorted(set(seeds[0]+seeds[1]+seeds[2])),
             fname=fname,
             threshold=fisher_threshold,
             component=fisher_geneset,
@@ -244,8 +175,8 @@ def pvalue_split(res_folder, seeds, graph_nodes, rwr_threshold,
             geneset_path=geneset_path,
         )
     fname = "decreased_seed_fisher"
-    fisher_test(protein_list=list(set(seeds[3]+seeds[4]+seeds[5])),
-            starting_proteins=list(set(seeds[3]+seeds[4]+seeds[5])),
+    fisher_test(protein_list=sorted(set(seeds[3]+seeds[4]+seeds[5])),
+            starting_proteins=sorted(set(seeds[3]+seeds[4]+seeds[5])),
             fname=fname,
             threshold=fisher_threshold,
             component=fisher_geneset,
@@ -272,7 +203,7 @@ def pvalue_split(res_folder, seeds, graph_nodes, rwr_threshold,
     '''
     Force node assignment to be unique (either up- or down-regulated).
     '''
-    common=list(set(pvalues_pos).intersection(pvalues_neg))
+    common=sorted(set(pvalues_pos).intersection(pvalues_neg))
     remove_from_pos=[]
     remove_from_neg=[]
     for i in common:
@@ -281,10 +212,10 @@ def pvalue_split(res_folder, seeds, graph_nodes, rwr_threshold,
         if rwr_neg[i]<rwr_pos[i]:
             remove_from_neg.append(i)
 
-    pvalues_pos=list(set(pvalues_pos).difference(remove_from_pos))
-    pvalues_neg=list(set(pvalues_neg).difference(remove_from_neg))
+    pvalues_pos=sorted(set(pvalues_pos).difference(remove_from_pos))
+    pvalues_neg=sorted(set(pvalues_neg).difference(remove_from_neg))
 
-    pvalues_pos=list(set(pvalues_pos).intersection(graph_nodes))
-    pvalues_neg=list(set(pvalues_neg).intersection(graph_nodes))
+    pvalues_pos=sorted(set(pvalues_pos).intersection(graph_nodes))
+    pvalues_neg=sorted(set(pvalues_neg).intersection(graph_nodes))
     
     return(pvalues_pos, pvalues_neg)
